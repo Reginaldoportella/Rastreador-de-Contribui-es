@@ -3,14 +3,13 @@
  */
 
 import { isValidDate } from './date'
+import type { Transaction, ValidationResult } from '@/types'
 
 /**
  * Valida os campos de uma transação
- * @param {object} transaction - Dados da transação
- * @returns {object} { isValid: boolean, errors: string[] }
  */
-export function validateTransaction(transaction) {
-  const errors = []
+export function validateTransaction(transaction: Partial<Transaction>): ValidationResult {
+  const errors: string[] = []
 
   // Validar data
   if (!transaction.date) {
@@ -27,10 +26,12 @@ export function validateTransaction(transaction) {
   }
 
   // Validar valor
-  if (transaction.amount === undefined || transaction.amount === null || transaction.amount === '') {
+  if (transaction.amount === undefined || transaction.amount === null) {
     errors.push('O valor da contribuição é obrigatório')
   } else {
-    const amount = parseFloat(transaction.amount)
+    const amount = typeof transaction.amount === 'string' 
+      ? parseFloat(transaction.amount) 
+      : transaction.amount
     if (isNaN(amount)) {
       errors.push('O campo valor deve conter apenas números')
     } else if (amount <= 0) {
@@ -48,15 +49,12 @@ export function validateTransaction(transaction) {
 
 /**
  * Valida se um valor é numérico
- * @param {any} value - Valor a validar
- * @returns {boolean} Se é numérico
  */
-export function isNumeric(value) {
+export function isNumeric(value: unknown): boolean {
   if (typeof value === 'number') {
     return !isNaN(value) && isFinite(value)
   }
   if (typeof value === 'string') {
-    // Aceita formatos: 123, 123.45, 123,45
     const cleaned = value.replace(',', '.')
     return !isNaN(parseFloat(cleaned)) && isFinite(parseFloat(cleaned))
   }
@@ -65,19 +63,15 @@ export function isNumeric(value) {
 
 /**
  * Valida se uma string não está vazia
- * @param {string} value - Valor a validar
- * @returns {boolean} Se não está vazia
  */
-export function isNotEmpty(value) {
+export function isNotEmpty(value: unknown): boolean {
   return typeof value === 'string' && value.trim().length > 0
 }
 
 /**
  * Sanitiza uma string removendo caracteres perigosos
- * @param {string} value - Valor a sanitizar
- * @returns {string} Valor sanitizado
  */
-export function sanitizeString(value) {
+export function sanitizeString(value: unknown): string {
   if (typeof value !== 'string') return ''
   return value
     .replace(/[<>]/g, '')
@@ -86,10 +80,8 @@ export function sanitizeString(value) {
 
 /**
  * Sanitiza um valor numérico
- * @param {any} value - Valor a sanitizar
- * @returns {number} Valor numérico
  */
-export function sanitizeNumber(value) {
+export function sanitizeNumber(value: unknown): number {
   if (typeof value === 'number') {
     return isNaN(value) ? 0 : value
   }

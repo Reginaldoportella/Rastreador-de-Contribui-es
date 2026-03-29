@@ -1,16 +1,15 @@
 import { createClient } from '@supabase/supabase-js'
+import type { Transaction, TransactionDB, Settings, SettingsDB } from '@/types'
 
 // Configuração do Supabase
-// Substitua estas variáveis pelas suas credenciais do projeto Supabase
-// ou configure via variáveis de ambiente (.env)
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'YOUR_SUPABASE_URL'
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'YOUR_SUPABASE_ANON_KEY'
 
 // Verificar se as credenciais estão configuradas
-export const isSupabaseConfigured = () => {
+export const isSupabaseConfigured = (): boolean => {
   return supabaseUrl !== 'YOUR_SUPABASE_URL' && 
          supabaseAnonKey !== 'YOUR_SUPABASE_ANON_KEY' &&
-         supabaseUrl && supabaseAnonKey
+         !!supabaseUrl && !!supabaseAnonKey
 }
 
 // Criar cliente Supabase
@@ -24,7 +23,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
 
 // === FUNÇÕES DE TRANSAÇÕES ===
 
-export async function fetchTransactions(userId) {
+export async function fetchTransactions(userId: string): Promise<Transaction[]> {
   const { data, error } = await supabase
     .from('transactions')
     .select('*')
@@ -32,21 +31,21 @@ export async function fetchTransactions(userId) {
     .order('date', { ascending: false })
   
   if (error) throw error
-  return data.map(transformFromDb)
+  return (data as TransactionDB[]).map(transformFromDb)
 }
 
-export async function createTransaction(userId, transaction) {
+export async function createTransaction(userId: string, transaction: Omit<Transaction, 'id'> & { id?: string }): Promise<Transaction> {
   const { data, error } = await supabase
     .from('transactions')
-    .insert([transformToDb(userId, transaction)])
+    .insert([transformToDb(userId, transaction as Transaction)])
     .select()
     .single()
   
   if (error) throw error
-  return transformFromDb(data)
+  return transformFromDb(data as TransactionDB)
 }
 
-export async function updateTransaction(userId, transaction) {
+export async function updateTransaction(userId: string, transaction: Transaction): Promise<Transaction> {
   const { data, error } = await supabase
     .from('transactions')
     .update(transformToDb(userId, transaction))
@@ -56,10 +55,10 @@ export async function updateTransaction(userId, transaction) {
     .single()
   
   if (error) throw error
-  return transformFromDb(data)
+  return transformFromDb(data as TransactionDB)
 }
 
-export async function deleteTransaction(userId, transactionId) {
+export async function deleteTransaction(userId: string, transactionId: string): Promise<void> {
   const { error } = await supabase
     .from('transactions')
     .delete()
@@ -71,7 +70,7 @@ export async function deleteTransaction(userId, transactionId) {
 
 // === FUNÇÕES DE CONFIGURAÇÕES ===
 
-export async function fetchSettings(userId) {
+export async function fetchSettings(userId: string): Promise<Settings | null> {
   const { data, error } = await supabase
     .from('user_settings')
     .select('*')
@@ -79,10 +78,10 @@ export async function fetchSettings(userId) {
     .single()
   
   if (error && error.code !== 'PGRST116') throw error // PGRST116 = not found
-  return data ? transformSettingsFromDb(data) : null
+  return data ? transformSettingsFromDb(data as SettingsDB) : null
 }
 
-export async function upsertSettings(userId, settings) {
+export async function upsertSettings(userId: string, settings: Settings): Promise<Settings> {
   const { data, error } = await supabase
     .from('user_settings')
     .upsert([transformSettingsToDb(userId, settings)], { 
@@ -92,12 +91,12 @@ export async function upsertSettings(userId, settings) {
     .single()
   
   if (error) throw error
-  return transformSettingsFromDb(data)
+  return transformSettingsFromDb(data as SettingsDB)
 }
 
 // === FUNÇÕES DE RECIBOS ===
 
-export async function uploadReceipt(userId, transactionId, file) {
+export async function uploadReceipt(userId: string, transactionId: string, file: File): Promise<string> {
   const fileExt = file.name.split('.').pop()
   const fileName = `${userId}/${transactionId}.${fileExt}`
   
@@ -114,7 +113,7 @@ export async function uploadReceipt(userId, transactionId, file) {
   return data.publicUrl
 }
 
-export async function deleteReceipt(userId, transactionId) {
+export async function deleteReceipt(userId: string, transactionId: string): Promise<void> {
   const { data: files } = await supabase.storage
     .from('receipts')
     .list(userId, { search: transactionId })
@@ -127,7 +126,7 @@ export async function deleteReceipt(userId, transactionId) {
 
 // === TRANSFORMADORES (DB <-> App) ===
 
-function transformToDb(userId, transaction) {
+function transformToDb(userId: string, transaction: Transaction): TransactionDB {
   return {
     id: transaction.id,
     user_id: userId,
@@ -144,12 +143,12 @@ function transformToDb(userId, transaction) {
   }
 }
 
-function transformFromDb(row) {
+function transformFromDb(row: TransactionDB): Transaction {
   return {
     id: row.id,
     date: row.date,
     beneficiary: row.beneficiary,
-    amount: parseFloat(row.amount),
+    amount: parseFloat(String(row.amount)),
     memo: row.memo,
     category: row.category,
     tags: row.tags || [],
@@ -160,7 +159,7 @@ function transformFromDb(row) {
   }
 }
 
-function transformSettingsToDb(userId, settings) {
+function transformSettingsToDb(userId: string, settings: Settings): SettingsDB {
   return {
     user_id: userId,
     goals: settings.goals,
@@ -172,7 +171,7 @@ function transformSettingsToDb(userId, settings) {
   }
 }
 
-function transformSettingsFromDb(row) {
+function transformSettingsFromDb(row: SettingsDB): Settings {
   return {
     goals: row.goals,
     categories: row.categories,

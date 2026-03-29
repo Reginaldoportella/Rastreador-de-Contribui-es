@@ -1,23 +1,54 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react'
 import { useAuth } from './AuthContext'
 import { 
-  isSupabaseConfigured,
   fetchTransactions as fetchFromSupabase,
   createTransaction as createInSupabase,
   updateTransaction as updateInSupabase,
-  deleteTransaction as deleteFromSupabase,
-  uploadReceipt as uploadToSupabase,
-  deleteReceipt as deleteFromSupabase2
-} from '../lib/supabase'
+  deleteTransaction as deleteFromSupabase
+} from '@/lib/supabase'
+import type { Transaction } from '@/types'
 
-const TransactionContext = createContext()
+interface Filters {
+  startDate: string
+  endDate: string
+  category: string
+  tags: string[]
+  beneficiary: string
+  minAmount: string
+  maxAmount: string
+  search: string
+}
 
-// Chaves para localStorage (fallback quando Supabase não está configurado)
+interface TransactionContextType {
+  transactions: Transaction[]
+  receipts: Record<string, string>
+  filters: Filters
+  addTransaction: (transaction: Omit<Transaction, 'id'>) => Promise<Transaction>
+  updateTransaction: (id: string, data: Partial<Transaction>) => Promise<void>
+  deleteTransaction: (id: string) => Promise<void>
+  getTransactionById: (id: string) => Transaction | undefined
+  addReceipt: (transactionId: string, base64Data: string) => void
+  removeReceipt: (transactionId: string) => void
+  getReceipt: (transactionId: string) => string | null
+  updateFilters: (newFilters: Partial<Filters>) => void
+  clearFilters: () => void
+  getFilteredTransactions: () => Transaction[]
+  exportData: () => string
+  importData: (data: string | { transactions: Transaction[]; receipts?: Record<string, string> }) => boolean
+  getUniqueBeneficiaries: () => string[]
+  getRecurringTransactions: () => Transaction[]
+  isLoaded: boolean
+  isSyncing: boolean
+  syncError: string | null
+  useSupabase: boolean
+}
+
+const TransactionContext = createContext<TransactionContextType | null>(null)
+
 const STORAGE_KEY = 'contribution_tracker_transactions'
 const RECEIPTS_KEY = 'contribution_tracker_receipts'
 
-// Dados de exemplo para demonstração
-const sampleTransactions = [
+const sampleTransactions: Transaction[] = [
   {
     id: '1',
     date: '2026-01-15',
@@ -74,83 +105,21 @@ const sampleTransactions = [
     notes: '',
     isRecurring: true,
     recurringDay: 15
-  },
-  {
-    id: '6',
-    date: '2025-01-10',
-    beneficiary: 'UNICEF',
-    amount: 180.00,
-    memo: 'Doação anual',
-    category: 'education',
-    tags: ['anual'],
-    notes: '',
-    isRecurring: false
-  },
-  {
-    id: '7',
-    date: '2025-06-15',
-    beneficiary: 'Médicos Sem Fronteiras',
-    amount: 250.00,
-    memo: 'Emergência médica',
-    category: 'health',
-    tags: ['emergencial'],
-    notes: 'Crise humanitária',
-    isRecurring: false
-  },
-  {
-    id: '8',
-    date: '2025-12-25',
-    beneficiary: 'Cruz Vermelha',
-    amount: 500.00,
-    memo: 'Doação de Natal',
-    category: 'humanitarian',
-    tags: ['especial'],
-    notes: 'Natal solidário',
-    isRecurring: false
-  },
-  {
-    id: '9',
-    date: '2024-03-10',
-    beneficiary: 'WWF',
-    amount: 120.00,
-    memo: 'Proteção da vida selvagem',
-    category: 'animals',
-    tags: [],
-    notes: '',
-    isRecurring: false
-  },
-  {
-    id: '10',
-    date: '2024-07-20',
-    beneficiary: 'UNICEF',
-    amount: 300.00,
-    memo: 'Educação infantil',
-    category: 'education',
-    tags: ['especial'],
-    notes: 'Projeto escolas rurais',
-    isRecurring: false
-  },
-  {
-    id: '11',
-    date: '2024-11-30',
-    beneficiary: 'Greenpeace',
-    amount: 200.00,
-    memo: 'Campanha climática',
-    category: 'environment',
-    tags: [],
-    notes: '',
-    isRecurring: false
   }
 ]
 
-export function TransactionProvider({ children }) {
+interface TransactionProviderProps {
+  children: ReactNode
+}
+
+export function TransactionProvider({ children }: TransactionProviderProps) {
   const { user, isAuthenticated, isConfigured: supabaseConfigured } = useAuth()
-  const [transactions, setTransactions] = useState([])
-  const [receipts, setReceipts] = useState({}) // { transactionId: base64String ou URL }
+  const [transactions, setTransactions] = useState<Transaction[]>([])
+  const [receipts, setReceipts] = useState<Record<string, string>>({})
   const [isLoaded, setIsLoaded] = useState(false)
   const [isSyncing, setIsSyncing] = useState(false)
-  const [syncError, setSyncError] = useState(null)
-  const [filters, setFilters] = useState({
+  const [syncError, setSyncError] = useState<string | null>(null)
+  const [filters, setFilters] = useState<Filters>({
     startDate: '',
     endDate: '',
     category: '',
@@ -161,30 +130,25 @@ export function TransactionProvider({ children }) {
     search: ''
   })
 
-  // Usar Supabase?
-  const useSupabase = supabaseConfigured && isAuthenticated && user
+  const useSupabase = supabaseConfigured && isAuthenticated && !!user
 
-  // Carregar transações do Supabase ou localStorage
   useEffect(() => {
     const loadData = async () => {
       setIsLoaded(false)
       setSyncError(null)
 
       try {
-        if (useSupabase) {
-          // Carregar do Supabase
+        if (useSupabase && user) {
           setIsSyncing(true)
           const data = await fetchFromSupabase(user.id)
           setTransactions(data)
           setIsSyncing(false)
         } else {
-          // Fallback para localStorage
           const stored = localStorage.getItem(STORAGE_KEY)
           const storedReceipts = localStorage.getItem(RECEIPTS_KEY)
           
           if (stored) {
-            const parsed = JSON.parse(stored)
-            // Migrar dados antigos para novo formato
+            const parsed = JSON.parse(stored) as Transaction[]
             const migrated = parsed.map(t => ({
               ...t,
               category: t.category || 'other',
@@ -205,8 +169,7 @@ export function TransactionProvider({ children }) {
         }
       } catch (error) {
         console.error('Erro ao carregar transações:', error)
-        setSyncError(error.message)
-        // Fallback para localStorage em caso de erro
+        setSyncError(error instanceof Error ? error.message : 'Erro desconhecido')
         const stored = localStorage.getItem(STORAGE_KEY)
         if (stored) {
           setTransactions(JSON.parse(stored))
@@ -221,7 +184,6 @@ export function TransactionProvider({ children }) {
     loadData()
   }, [useSupabase, user?.id])
 
-  // Salvar transações no localStorage quando mudarem (apenas se não usar Supabase)
   useEffect(() => {
     if (isLoaded && !useSupabase) {
       try {
@@ -232,7 +194,6 @@ export function TransactionProvider({ children }) {
     }
   }, [transactions, isLoaded, useSupabase])
 
-  // Salvar recibos (localStorage - Supabase usa Storage)
   useEffect(() => {
     if (isLoaded && !useSupabase) {
       try {
@@ -243,17 +204,15 @@ export function TransactionProvider({ children }) {
     }
   }, [receipts, isLoaded, useSupabase])
 
-  // Gerar ID único (para localStorage)
-  const generateId = () => {
+  const generateId = (): string => {
     return Date.now().toString(36) + Math.random().toString(36).substr(2)
   }
 
-  // Adicionar transação
-  const addTransaction = async (transaction) => {
-    const newTransaction = {
+  const addTransaction = async (transaction: Omit<Transaction, 'id'>): Promise<Transaction> => {
+    const newTransaction: Transaction = {
       ...transaction,
       id: generateId(),
-      amount: parseFloat(transaction.amount),
+      amount: parseFloat(String(transaction.amount)),
       category: transaction.category || 'other',
       tags: transaction.tags || [],
       notes: transaction.notes || '',
@@ -261,7 +220,7 @@ export function TransactionProvider({ children }) {
       recurringDay: transaction.recurringDay || null
     }
     
-    if (useSupabase) {
+    if (useSupabase && user) {
       try {
         setIsSyncing(true)
         const created = await createInSupabase(user.id, newTransaction)
@@ -270,7 +229,7 @@ export function TransactionProvider({ children }) {
         return created
       } catch (error) {
         setIsSyncing(false)
-        setSyncError(error.message)
+        setSyncError(error instanceof Error ? error.message : 'Erro desconhecido')
         throw error
       }
     } else {
@@ -279,17 +238,21 @@ export function TransactionProvider({ children }) {
     }
   }
 
-  // Atualizar transação
-  const updateTransaction = async (id, updatedData) => {
-    const transaction = {
+  const updateTransaction = async (id: string, updatedData: Partial<Transaction>): Promise<void> => {
+    const transaction: Transaction = {
       id,
-      ...updatedData,
-      amount: parseFloat(updatedData.amount),
+      date: updatedData.date || '',
+      beneficiary: updatedData.beneficiary || '',
+      amount: parseFloat(String(updatedData.amount)),
+      memo: updatedData.memo || '',
+      category: updatedData.category || 'other',
       tags: updatedData.tags || [],
-      notes: updatedData.notes !== undefined ? updatedData.notes : ''
+      notes: updatedData.notes !== undefined ? updatedData.notes : '',
+      isRecurring: updatedData.isRecurring || false,
+      recurringDay: updatedData.recurringDay
     }
     
-    if (useSupabase) {
+    if (useSupabase && user) {
       try {
         setIsSyncing(true)
         await updateInSupabase(user.id, transaction)
@@ -299,23 +262,18 @@ export function TransactionProvider({ children }) {
         setIsSyncing(false)
       } catch (error) {
         setIsSyncing(false)
-        setSyncError(error.message)
+        setSyncError(error instanceof Error ? error.message : 'Erro desconhecido')
         throw error
       }
     } else {
       setTransactions(prev => 
-        prev.map(t => 
-          t.id === id 
-            ? { ...t, ...transaction }
-            : t
-        )
+        prev.map(t => t.id === id ? { ...t, ...transaction } : t)
       )
     }
   }
 
-  // Excluir transação
-  const deleteTransaction = async (id) => {
-    if (useSupabase) {
+  const deleteTransaction = async (id: string): Promise<void> => {
+    if (useSupabase && user) {
       try {
         setIsSyncing(true)
         await deleteFromSupabase(user.id, id)
@@ -323,14 +281,13 @@ export function TransactionProvider({ children }) {
         setIsSyncing(false)
       } catch (error) {
         setIsSyncing(false)
-        setSyncError(error.message)
+        setSyncError(error instanceof Error ? error.message : 'Erro desconhecido')
         throw error
       }
     } else {
       setTransactions(prev => prev.filter(t => t.id !== id))
     }
     
-    // Remover recibo associado
     setReceipts(prev => {
       const updated = { ...prev }
       delete updated[id]
@@ -338,20 +295,18 @@ export function TransactionProvider({ children }) {
     })
   }
 
-  // Obter transação por ID
-  const getTransactionById = (id) => {
+  const getTransactionById = (id: string): Transaction | undefined => {
     return transactions.find(t => t.id === id)
   }
 
-  // === RECIBOS ===
-  const addReceipt = (transactionId, base64Data) => {
+  const addReceipt = (transactionId: string, base64Data: string): void => {
     setReceipts(prev => ({
       ...prev,
       [transactionId]: base64Data
     }))
   }
 
-  const removeReceipt = (transactionId) => {
+  const removeReceipt = (transactionId: string): void => {
     setReceipts(prev => {
       const updated = { ...prev }
       delete updated[transactionId]
@@ -359,16 +314,15 @@ export function TransactionProvider({ children }) {
     })
   }
 
-  const getReceipt = (transactionId) => {
+  const getReceipt = (transactionId: string): string | null => {
     return receipts[transactionId] || null
   }
 
-  // === FILTROS ===
-  const updateFilters = (newFilters) => {
+  const updateFilters = (newFilters: Partial<Filters>): void => {
     setFilters(prev => ({ ...prev, ...newFilters }))
   }
 
-  const clearFilters = () => {
+  const clearFilters = (): void => {
     setFilters({
       startDate: '',
       endDate: '',
@@ -381,31 +335,23 @@ export function TransactionProvider({ children }) {
     })
   }
 
-  // Transações filtradas
-  const getFilteredTransactions = useCallback(() => {
+  const getFilteredTransactions = useCallback((): Transaction[] => {
     return transactions.filter(t => {
-      // Filtro por data
       if (filters.startDate && t.date < filters.startDate) return false
       if (filters.endDate && t.date > filters.endDate) return false
-      
-      // Filtro por categoria
       if (filters.category && t.category !== filters.category) return false
       
-      // Filtro por tags
       if (filters.tags.length > 0) {
         const hasTag = filters.tags.some(tag => (t.tags || []).includes(tag))
         if (!hasTag) return false
       }
       
-      // Filtro por beneficiário
       if (filters.beneficiary && t.beneficiary !== filters.beneficiary) return false
       
-      // Filtro por valor
-      const amount = parseFloat(t.amount)
+      const amount = parseFloat(String(t.amount))
       if (filters.minAmount && amount < parseFloat(filters.minAmount)) return false
       if (filters.maxAmount && amount > parseFloat(filters.maxAmount)) return false
       
-      // Filtro por busca (beneficiário, memo, notes)
       if (filters.search) {
         const search = filters.search.toLowerCase()
         const matches = 
@@ -419,8 +365,7 @@ export function TransactionProvider({ children }) {
     })
   }, [transactions, filters])
 
-  // === IMPORTAR/EXPORTAR ===
-  const exportData = () => {
+  const exportData = (): string => {
     return JSON.stringify({
       transactions,
       receipts,
@@ -429,13 +374,12 @@ export function TransactionProvider({ children }) {
     }, null, 2)
   }
 
-  const importData = (data) => {
+  const importData = (data: string | { transactions: Transaction[]; receipts?: Record<string, string> }): boolean => {
     try {
       const parsed = typeof data === 'string' ? JSON.parse(data) : data
       
       if (parsed.transactions) {
-        // Migrar dados para novo formato
-        const migrated = parsed.transactions.map(t => ({
+        const migrated = parsed.transactions.map((t: Transaction) => ({
           ...t,
           category: t.category || 'other',
           tags: t.tags || [],
@@ -456,17 +400,15 @@ export function TransactionProvider({ children }) {
     }
   }
 
-  // Obter beneficiários únicos
-  const getUniqueBeneficiaries = useCallback(() => {
+  const getUniqueBeneficiaries = useCallback((): string[] => {
     return [...new Set(transactions.map(t => t.beneficiary))].sort()
   }, [transactions])
 
-  // Obter transações recorrentes
-  const getRecurringTransactions = useCallback(() => {
+  const getRecurringTransactions = useCallback((): Transaction[] => {
     return transactions.filter(t => t.isRecurring)
   }, [transactions])
 
-  const value = {
+  const value: TransactionContextType = {
     transactions,
     receipts,
     filters,
@@ -474,22 +416,17 @@ export function TransactionProvider({ children }) {
     updateTransaction,
     deleteTransaction,
     getTransactionById,
-    // Recibos
     addReceipt,
     removeReceipt,
     getReceipt,
-    // Filtros
     updateFilters,
     clearFilters,
     getFilteredTransactions,
-    // Import/Export
     exportData,
     importData,
-    // Utilitários
     getUniqueBeneficiaries,
     getRecurringTransactions,
     isLoaded,
-    // Supabase sync
     isSyncing,
     syncError,
     useSupabase
@@ -502,7 +439,7 @@ export function TransactionProvider({ children }) {
   )
 }
 
-export function useTransactions() {
+export function useTransactions(): TransactionContextType {
   const context = useContext(TransactionContext)
   if (!context) {
     throw new Error('useTransactions deve ser usado dentro de TransactionProvider')

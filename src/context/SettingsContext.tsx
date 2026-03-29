@@ -1,37 +1,60 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react'
 import { useAuth } from './AuthContext'
 import { 
-  isSupabaseConfigured,
   fetchSettings as fetchFromSupabase,
   upsertSettings as upsertInSupabase
-} from '../lib/supabase'
+} from '@/lib/supabase'
+import type { Settings, Category, Tag, Reminder, NotificationSettings } from '@/types'
 
-const SettingsContext = createContext()
+interface SettingsContextType {
+  settings: Settings
+  isLoaded: boolean
+  isSyncing: boolean
+  useSupabase: boolean
+  setMonthlyGoal: (amount: number) => void
+  setYearlyGoal: (amount: number) => void
+  addCategory: (category: Omit<Category, 'id'>) => Category
+  updateCategory: (id: string, data: Partial<Category>) => void
+  deleteCategory: (id: string) => void
+  addTag: (tag: Omit<Tag, 'id'>) => Tag
+  updateTag: (id: string, data: Partial<Tag>) => void
+  deleteTag: (id: string) => void
+  addFavorite: (beneficiary: string) => void
+  removeFavorite: (beneficiary: string) => void
+  isFavorite: (beneficiary: string) => boolean
+  addReminder: (reminder: Omit<Reminder, 'id' | 'active'>) => Reminder
+  updateReminder: (id: string, data: Partial<Reminder>) => void
+  deleteReminder: (id: string) => void
+  toggleReminder: (id: string) => void
+  updateNotificationSettings: (data: Partial<NotificationSettings>) => void
+  exportSettings: () => string
+  importSettings: (data: string | Settings) => boolean
+  resetToDefaults: () => void
+}
+
+const SettingsContext = createContext<SettingsContextType | null>(null)
 
 const SETTINGS_KEY = 'contribution_tracker_settings'
 
-// Categorias padrão
-const defaultCategories = [
-  { id: 'humanitarian', name: 'Humanitário', icon: '🏥', color: '#EF4444' },
-  { id: 'education', name: 'Educação', icon: '📚', color: '#3B82F6' },
-  { id: 'environment', name: 'Meio Ambiente', icon: '🌿', color: '#22C55E' },
-  { id: 'animals', name: 'Animais', icon: '🐾', color: '#F59E0B' },
-  { id: 'health', name: 'Saúde', icon: '💊', color: '#EC4899' },
-  { id: 'social', name: 'Social', icon: '🤝', color: '#8B5CF6' },
-  { id: 'religious', name: 'Religioso', icon: '⛪', color: '#6366F1' },
-  { id: 'other', name: 'Outros', icon: '📦', color: '#6B7280' }
+const defaultCategories: Category[] = [
+  { id: 'humanitarian', name: 'Humanitário', icon: 'heart-handshake', color: '#EF4444' },
+  { id: 'education', name: 'Educação', icon: 'graduation-cap', color: '#3B82F6' },
+  { id: 'environment', name: 'Meio Ambiente', icon: 'leaf', color: '#22C55E' },
+  { id: 'animals', name: 'Animais', icon: 'paw-print', color: '#F59E0B' },
+  { id: 'health', name: 'Saúde', icon: 'stethoscope', color: '#EC4899' },
+  { id: 'social', name: 'Social', icon: 'users', color: '#8B5CF6' },
+  { id: 'religious', name: 'Religioso', icon: 'church', color: '#6366F1' },
+  { id: 'other', name: 'Outros', icon: 'package', color: '#6B7280' }
 ]
 
-// Tags padrão
-const defaultTags = [
+const defaultTags: Tag[] = [
   { id: 'mensal', name: 'Mensal', color: '#3B82F6' },
   { id: 'anual', name: 'Anual', color: '#22C55E' },
   { id: 'emergencial', name: 'Emergencial', color: '#EF4444' },
   { id: 'especial', name: 'Especial', color: '#F59E0B' }
 ]
 
-// Configurações padrão
-const defaultSettings = {
+const defaultSettings: Settings = {
   goals: {
     monthly: 0,
     yearly: 0,
@@ -39,8 +62,8 @@ const defaultSettings = {
   },
   categories: defaultCategories,
   tags: defaultTags,
-  favorites: [], // Lista de beneficiários favoritos
-  reminders: [], // { id, beneficiary, amount, frequency, day, active }
+  favorites: [],
+  reminders: [],
   notifications: {
     goalReached: true,
     reminderAlerts: true,
@@ -48,22 +71,24 @@ const defaultSettings = {
   }
 }
 
-export function SettingsProvider({ children }) {
+interface SettingsProviderProps {
+  children: ReactNode
+}
+
+export function SettingsProvider({ children }: SettingsProviderProps) {
   const { user, isAuthenticated, isConfigured: supabaseConfigured } = useAuth()
-  const [settings, setSettings] = useState(defaultSettings)
+  const [settings, setSettings] = useState<Settings>(defaultSettings)
   const [isLoaded, setIsLoaded] = useState(false)
   const [isSyncing, setIsSyncing] = useState(false)
 
-  // Usar Supabase?
-  const useSupabase = supabaseConfigured && isAuthenticated && user
+  const useSupabase = supabaseConfigured && isAuthenticated && !!user
 
-  // Carregar configurações
   useEffect(() => {
     const loadSettings = async () => {
       setIsLoaded(false)
       
       try {
-        if (useSupabase) {
+        if (useSupabase && user) {
           setIsSyncing(true)
           const data = await fetchFromSupabase(user.id)
           if (data) {
@@ -73,13 +98,12 @@ export function SettingsProvider({ children }) {
         } else {
           const stored = localStorage.getItem(SETTINGS_KEY)
           if (stored) {
-            const parsed = JSON.parse(stored)
+            const parsed = JSON.parse(stored) as Partial<Settings>
             setSettings({ ...defaultSettings, ...parsed })
           }
         }
       } catch (error) {
         console.error('Erro ao carregar configurações:', error)
-        // Fallback para localStorage
         const stored = localStorage.getItem(SETTINGS_KEY)
         if (stored) {
           setSettings({ ...defaultSettings, ...JSON.parse(stored) })
@@ -92,13 +116,12 @@ export function SettingsProvider({ children }) {
     loadSettings()
   }, [useSupabase, user?.id])
 
-  // Salvar configurações
   useEffect(() => {
     const saveSettings = async () => {
       if (!isLoaded) return
       
       try {
-        if (useSupabase) {
+        if (useSupabase && user) {
           setIsSyncing(true)
           await upsertInSupabase(user.id, settings)
           setIsSyncing(false)
@@ -107,7 +130,6 @@ export function SettingsProvider({ children }) {
         }
       } catch (error) {
         console.error('Erro ao salvar configurações:', error)
-        // Fallback: salvar no localStorage
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
         setIsSyncing(false)
       }
@@ -116,24 +138,22 @@ export function SettingsProvider({ children }) {
     saveSettings()
   }, [settings, isLoaded, useSupabase, user?.id])
 
-  // === METAS ===
-  const setMonthlyGoal = useCallback((amount) => {
+  const setMonthlyGoal = useCallback((amount: number) => {
     setSettings(prev => ({
       ...prev,
-      goals: { ...prev.goals, monthly: parseFloat(amount) || 0 }
+      goals: { ...prev.goals, monthly: parseFloat(String(amount)) || 0 }
     }))
   }, [])
 
-  const setYearlyGoal = useCallback((amount) => {
+  const setYearlyGoal = useCallback((amount: number) => {
     setSettings(prev => ({
       ...prev,
-      goals: { ...prev.goals, yearly: parseFloat(amount) || 0 }
+      goals: { ...prev.goals, yearly: parseFloat(String(amount)) || 0 }
     }))
   }, [])
 
-  // === CATEGORIAS ===
-  const addCategory = useCallback((category) => {
-    const newCategory = {
+  const addCategory = useCallback((category: Omit<Category, 'id'>): Category => {
+    const newCategory: Category = {
       ...category,
       id: Date.now().toString(36) + Math.random().toString(36).substr(2)
     }
@@ -144,23 +164,22 @@ export function SettingsProvider({ children }) {
     return newCategory
   }, [])
 
-  const updateCategory = useCallback((id, data) => {
+  const updateCategory = useCallback((id: string, data: Partial<Category>) => {
     setSettings(prev => ({
       ...prev,
       categories: prev.categories.map(c => c.id === id ? { ...c, ...data } : c)
     }))
   }, [])
 
-  const deleteCategory = useCallback((id) => {
+  const deleteCategory = useCallback((id: string) => {
     setSettings(prev => ({
       ...prev,
       categories: prev.categories.filter(c => c.id !== id)
     }))
   }, [])
 
-  // === TAGS ===
-  const addTag = useCallback((tag) => {
-    const newTag = {
+  const addTag = useCallback((tag: Omit<Tag, 'id'>): Tag => {
+    const newTag: Tag = {
       ...tag,
       id: Date.now().toString(36) + Math.random().toString(36).substr(2)
     }
@@ -171,22 +190,21 @@ export function SettingsProvider({ children }) {
     return newTag
   }, [])
 
-  const updateTag = useCallback((id, data) => {
+  const updateTag = useCallback((id: string, data: Partial<Tag>) => {
     setSettings(prev => ({
       ...prev,
       tags: prev.tags.map(t => t.id === id ? { ...t, ...data } : t)
     }))
   }, [])
 
-  const deleteTag = useCallback((id) => {
+  const deleteTag = useCallback((id: string) => {
     setSettings(prev => ({
       ...prev,
       tags: prev.tags.filter(t => t.id !== id)
     }))
   }, [])
 
-  // === FAVORITOS ===
-  const addFavorite = useCallback((beneficiary) => {
+  const addFavorite = useCallback((beneficiary: string) => {
     setSettings(prev => {
       if (prev.favorites.includes(beneficiary)) return prev
       return {
@@ -196,20 +214,19 @@ export function SettingsProvider({ children }) {
     })
   }, [])
 
-  const removeFavorite = useCallback((beneficiary) => {
+  const removeFavorite = useCallback((beneficiary: string) => {
     setSettings(prev => ({
       ...prev,
       favorites: prev.favorites.filter(f => f !== beneficiary)
     }))
   }, [])
 
-  const isFavorite = useCallback((beneficiary) => {
+  const isFavorite = useCallback((beneficiary: string): boolean => {
     return settings.favorites.includes(beneficiary)
   }, [settings.favorites])
 
-  // === LEMBRETES ===
-  const addReminder = useCallback((reminder) => {
-    const newReminder = {
+  const addReminder = useCallback((reminder: Omit<Reminder, 'id' | 'active'>): Reminder => {
+    const newReminder: Reminder = {
       ...reminder,
       id: Date.now().toString(36) + Math.random().toString(36).substr(2),
       active: true
@@ -221,21 +238,21 @@ export function SettingsProvider({ children }) {
     return newReminder
   }, [])
 
-  const updateReminder = useCallback((id, data) => {
+  const updateReminder = useCallback((id: string, data: Partial<Reminder>) => {
     setSettings(prev => ({
       ...prev,
       reminders: prev.reminders.map(r => r.id === id ? { ...r, ...data } : r)
     }))
   }, [])
 
-  const deleteReminder = useCallback((id) => {
+  const deleteReminder = useCallback((id: string) => {
     setSettings(prev => ({
       ...prev,
       reminders: prev.reminders.filter(r => r.id !== id)
     }))
   }, [])
 
-  const toggleReminder = useCallback((id) => {
+  const toggleReminder = useCallback((id: string) => {
     setSettings(prev => ({
       ...prev,
       reminders: prev.reminders.map(r => 
@@ -244,22 +261,20 @@ export function SettingsProvider({ children }) {
     }))
   }, [])
 
-  // === NOTIFICAÇÕES ===
-  const updateNotificationSettings = useCallback((data) => {
+  const updateNotificationSettings = useCallback((data: Partial<NotificationSettings>) => {
     setSettings(prev => ({
       ...prev,
       notifications: { ...prev.notifications, ...data }
     }))
   }, [])
 
-  // === IMPORTAR/EXPORTAR ===
-  const exportSettings = useCallback(() => {
+  const exportSettings = useCallback((): string => {
     return JSON.stringify(settings, null, 2)
   }, [settings])
 
-  const importSettings = useCallback((data) => {
+  const importSettings = useCallback((data: string | Settings): boolean => {
     try {
-      const parsed = typeof data === 'string' ? JSON.parse(data) : data
+      const parsed = typeof data === 'string' ? JSON.parse(data) as Partial<Settings> : data
       setSettings({ ...defaultSettings, ...parsed })
       return true
     } catch (error) {
@@ -268,39 +283,31 @@ export function SettingsProvider({ children }) {
     }
   }, [])
 
-  // Resetar para padrão
   const resetToDefaults = useCallback(() => {
     setSettings(defaultSettings)
   }, [])
 
-  const value = {
+  const value: SettingsContextType = {
     settings,
     isLoaded,
     isSyncing,
     useSupabase,
-    // Metas
     setMonthlyGoal,
     setYearlyGoal,
-    // Categorias
     addCategory,
     updateCategory,
     deleteCategory,
-    // Tags
     addTag,
     updateTag,
     deleteTag,
-    // Favoritos
     addFavorite,
     removeFavorite,
     isFavorite,
-    // Lembretes
     addReminder,
     updateReminder,
     deleteReminder,
     toggleReminder,
-    // Notificações
     updateNotificationSettings,
-    // Import/Export
     exportSettings,
     importSettings,
     resetToDefaults
@@ -313,7 +320,7 @@ export function SettingsProvider({ children }) {
   )
 }
 
-export function useSettings() {
+export function useSettings(): SettingsContextType {
   const context = useContext(SettingsContext)
   if (!context) {
     throw new Error('useSettings deve ser usado dentro de SettingsProvider')

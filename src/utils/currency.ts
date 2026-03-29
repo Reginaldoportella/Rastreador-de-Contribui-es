@@ -1,14 +1,11 @@
 /**
  * Utilitários para manipulação de valores monetários
- * Implementado sem uso de bibliotecas externas conforme requisitos
  */
 
 /**
  * Formata um número como moeda brasileira (BRL)
- * @param {number} value - Valor a ser formatado
- * @returns {string} Valor formatado como moeda
  */
-export function formatCurrency(value) {
+export function formatCurrency(value: number): string {
   if (typeof value !== 'number' || isNaN(value)) {
     return 'R$ 0,00'
   }
@@ -16,15 +13,11 @@ export function formatCurrency(value) {
   const isNegative = value < 0
   const absoluteValue = Math.abs(value)
   
-  // Arredondar para 2 casas decimais
   const rounded = Math.round(absoluteValue * 100) / 100
-  
-  // Separar parte inteira e decimal
   const parts = rounded.toFixed(2).split('.')
   const integerPart = parts[0]
   const decimalPart = parts[1]
   
-  // Adicionar separadores de milhar
   let formattedInteger = ''
   const digits = integerPart.split('').reverse()
   
@@ -41,10 +34,8 @@ export function formatCurrency(value) {
 
 /**
  * Converte string para número, tratando formatos brasileiros
- * @param {string} value - Valor em string
- * @returns {number} Valor numérico
  */
-export function parseCurrency(value) {
+export function parseCurrency(value: string | number): number {
   if (typeof value === 'number') {
     return value
   }
@@ -53,8 +44,7 @@ export function parseCurrency(value) {
     return 0
   }
   
-  // Remove R$, espaços e pontos de milhar
-  let cleaned = value
+  const cleaned = value
     .replace(/R\$\s*/g, '')
     .replace(/\s/g, '')
     .replace(/\./g, '')
@@ -66,11 +56,8 @@ export function parseCurrency(value) {
 
 /**
  * Soma valores monetários com precisão
- * @param {...number} values - Valores a serem somados
- * @returns {number} Soma dos valores
  */
-export function sumMoney(...values) {
-  // Usando centavos para evitar erros de ponto flutuante
+export function sumMoney(...values: number[]): number {
   const sumInCents = values.reduce((acc, val) => {
     const cents = Math.round((val || 0) * 100)
     return acc + cents
@@ -81,11 +68,8 @@ export function sumMoney(...values) {
 
 /**
  * Subtrai valores monetários com precisão
- * @param {number} a - Valor inicial
- * @param {number} b - Valor a subtrair
- * @returns {number} Diferença
  */
-export function subtractMoney(a, b) {
+export function subtractMoney(a: number, b: number): number {
   const aCents = Math.round((a || 0) * 100)
   const bCents = Math.round((b || 0) * 100)
   return (aCents - bCents) / 100
@@ -93,11 +77,8 @@ export function subtractMoney(a, b) {
 
 /**
  * Multiplica valor monetário com precisão
- * @param {number} value - Valor base
- * @param {number} multiplier - Multiplicador
- * @returns {number} Produto
  */
-export function multiplyMoney(value, multiplier) {
+export function multiplyMoney(value: number, multiplier: number): number {
   const cents = Math.round((value || 0) * 100)
   const result = Math.round(cents * multiplier)
   return result / 100
@@ -105,11 +86,8 @@ export function multiplyMoney(value, multiplier) {
 
 /**
  * Divide valor monetário com precisão
- * @param {number} value - Valor a dividir
- * @param {number} divisor - Divisor
- * @returns {number} Quociente
  */
-export function divideMoney(value, divisor) {
+export function divideMoney(value: number, divisor: number): number {
   if (divisor === 0) return 0
   const cents = Math.round((value || 0) * 100)
   return Math.round(cents / divisor) / 100
@@ -117,10 +95,8 @@ export function divideMoney(value, divisor) {
 
 /**
  * Calcula média de valores monetários
- * @param {number[]} values - Array de valores
- * @returns {number} Média
  */
-export function averageMoney(values) {
+export function averageMoney(values: number[]): number {
   if (!values || values.length === 0) return 0
   const sum = sumMoney(...values)
   return divideMoney(sum, values.length)
@@ -128,11 +104,8 @@ export function averageMoney(values) {
 
 /**
  * Calcula variação percentual entre dois valores
- * @param {number} oldValue - Valor antigo
- * @param {number} newValue - Valor novo
- * @returns {number} Variação percentual
  */
-export function percentageChange(oldValue, newValue) {
+export function percentageChange(oldValue: number, newValue: number): number {
   if (oldValue === 0) {
     return newValue > 0 ? 100 : 0
   }
@@ -141,36 +114,10 @@ export function percentageChange(oldValue, newValue) {
 
 /**
  * Formata número como percentual
- * @param {number} value - Valor percentual
- * @param {number} decimals - Casas decimais
- * @returns {string} Valor formatado
  */
-export function formatPercentage(value, decimals = 1) {
+export function formatPercentage(value: number, decimals: number = 1): string {
   if (typeof value !== 'number' || isNaN(value)) {
     return '0%'
   }
-  const rounded = value.toFixed(decimals)
-  return `${rounded}%`
-}
-
-/**
- * Formata número abreviado (ex: 1.5K, 2.3M)
- * @param {number} value - Valor a formatar
- * @returns {string} Valor abreviado
- */
-export function formatCompact(value) {
-  if (typeof value !== 'number' || isNaN(value)) {
-    return '0'
-  }
-  
-  const absValue = Math.abs(value)
-  const sign = value < 0 ? '-' : ''
-  
-  if (absValue >= 1000000) {
-    return sign + (absValue / 1000000).toFixed(1) + 'M'
-  }
-  if (absValue >= 1000) {
-    return sign + (absValue / 1000).toFixed(1) + 'K'
-  }
-  return sign + absValue.toFixed(0)
+  return `${value.toFixed(decimals)}%`
 }

@@ -2,8 +2,11 @@ import { useState, useRef } from 'react'
 import { useSettings } from '../context/SettingsContext'
 import { useTransactions } from '../context/TransactionContext'
 import { formatCurrency } from '../utils/currency'
+import { Icon, categoryIcons } from '@/lib/icons'
+import { Target, Tags, Bookmark, Bell, HardDrive, Megaphone, Check, X, Pencil, Trash2, Lightbulb, Upload, Download, FileText, FileSpreadsheet, FolderOpen, BarChart3, AlertTriangle, TrendingUp } from 'lucide-react'
 import * as XLSX from 'xlsx'
 import { saveAs } from 'file-saver'
+import type { LucideIcon } from 'lucide-react'
 
 function Settings() {
   const { 
@@ -34,7 +37,7 @@ function Settings() {
 
   // Estados locais
   const [activeTab, setActiveTab] = useState('goals')
-  const [newCategory, setNewCategory] = useState({ name: '', icon: '📦', color: '#6B7280' })
+  const [newCategory, setNewCategory] = useState({ name: '', icon: 'package', color: '#6B7280' })
   const [newTag, setNewTag] = useState({ name: '', color: '#3B82F6' })
   const [newReminder, setNewReminder] = useState({ 
     beneficiary: '', 
@@ -47,13 +50,13 @@ function Settings() {
   const fileInputRef = useRef(null)
 
   // Tabs disponíveis
-  const tabs = [
-    { id: 'goals', name: 'Metas', icon: '🎯' },
-    { id: 'categories', name: 'Categorias', icon: '🏷️' },
-    { id: 'tags', name: 'Tags', icon: '🔖' },
-    { id: 'reminders', name: 'Lembretes', icon: '🔔' },
-    { id: 'data', name: 'Dados', icon: '💾' },
-    { id: 'notifications', name: 'Notificações', icon: '📢' }
+  const tabs: { id: string; name: string; icon: LucideIcon }[] = [
+    { id: 'goals', name: 'Metas', icon: Target },
+    { id: 'categories', name: 'Categorias', icon: Tags },
+    { id: 'tags', name: 'Tags', icon: Bookmark },
+    { id: 'reminders', name: 'Lembretes', icon: Bell },
+    { id: 'data', name: 'Dados', icon: HardDrive },
+    { id: 'notifications', name: 'Notificações', icon: Megaphone }
   ]
 
   // === HANDLERS DE METAS ===
@@ -177,7 +180,7 @@ function Settings() {
   }
 
   // Ícones disponíveis para categorias
-  const availableIcons = ['🏥', '📚', '🌿', '🐾', '💊', '🤝', '⛪', '🎭', '🏠', '🎵', '⚽', '🎨', '📦', '❤️', '🌍', '🎓']
+  const availableIcons = categoryIcons
 
   // Cores pré-definidas
   const presetColors = ['#EF4444', '#F59E0B', '#22C55E', '#3B82F6', '#8B5CF6', '#EC4899', '#6366F1', '#6B7280']
@@ -204,7 +207,7 @@ function Settings() {
                 ? 'bg-primary-500 text-white' 
                 : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'}`}
           >
-            <span>{tab.icon}</span>
+            <tab.icon className="h-4 w-4" />
             <span className="hidden sm:inline">{tab.name}</span>
           </button>
         ))}
@@ -217,7 +220,7 @@ function Settings() {
         {activeTab === 'goals' && (
           <div className="space-y-6">
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-              🎯 Metas de Contribuição
+              <Target className="h-5 w-5 text-primary-500" /> Metas de Contribuição
             </h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -261,7 +264,9 @@ function Settings() {
             </div>
 
             <div className="p-4 bg-primary-50 dark:bg-primary-900/30 rounded-lg">
-              <h3 className="font-medium text-primary-700 dark:text-primary-300 mb-2">💡 Dica</h3>
+              <h3 className="font-medium text-primary-700 dark:text-primary-300 mb-2 flex items-center gap-2">
+                <Lightbulb className="h-4 w-4" /> Dica
+              </h3>
               <p className="text-sm text-primary-600 dark:text-primary-400">
                 As metas ajudam você a manter o compromisso com suas contribuições. 
                 O progresso será mostrado no painel principal.
@@ -274,7 +279,7 @@ function Settings() {
         {activeTab === 'categories' && (
           <div className="space-y-6">
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-              🏷️ Categorias Personalizadas
+              <Tags className="h-5 w-5 text-primary-500" /> Categorias Personalizadas
             </h2>
 
             {/* Adicionar nova categoria */}
@@ -294,13 +299,13 @@ function Settings() {
                 <div>
                   <label className="block text-sm text-gray-600 dark:text-gray-400 mb-1">Ícone</label>
                   <div className="flex flex-wrap gap-1">
-                    {availableIcons.map(icon => (
+                    {availableIcons.map(iconName => (
                       <button
-                        key={icon}
-                        onClick={() => setNewCategory({ ...newCategory, icon })}
-                        className={`w-8 h-8 rounded ${newCategory.icon === icon ? 'bg-primary-500 ring-2 ring-primary-300' : 'bg-gray-200 dark:bg-gray-600'}`}
+                        key={iconName}
+                        onClick={() => setNewCategory({ ...newCategory, icon: iconName })}
+                        className={`w-8 h-8 rounded flex items-center justify-center ${newCategory.icon === iconName ? 'bg-primary-500 text-white ring-2 ring-primary-300' : 'bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300'}`}
                       >
-                        {icon}
+                        <Icon name={iconName} size={16} />
                       </button>
                     ))}
                   </div>
@@ -344,8 +349,8 @@ function Settings() {
                         onChange={(e) => setEditingCategory({ ...editingCategory, icon: e.target.value })}
                         className="px-3 py-1 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800"
                       >
-                        {availableIcons.map(icon => (
-                          <option key={icon} value={icon}>{icon}</option>
+                        {availableIcons.map(iconName => (
+                          <option key={iconName} value={iconName}>{iconName}</option>
                         ))}
                       </select>
                       <input
@@ -354,13 +359,13 @@ function Settings() {
                         onChange={(e) => setEditingCategory({ ...editingCategory, color: e.target.value })}
                         className="w-8 h-8 rounded cursor-pointer"
                       />
-                      <button onClick={() => handleUpdateCategory(cat.id)} className="text-green-500 hover:text-green-600">✓</button>
-                      <button onClick={() => setEditingCategory(null)} className="text-red-500 hover:text-red-600">✕</button>
+                      <button onClick={() => handleUpdateCategory(cat.id)} className="text-green-500 hover:text-green-600"><Check className="h-4 w-4" /></button>
+                      <button onClick={() => setEditingCategory(null)} className="text-red-500 hover:text-red-600"><X className="h-4 w-4" /></button>
                     </div>
                   ) : (
                     <>
                       <div className="flex items-center gap-3">
-                        <span className="text-xl">{cat.icon}</span>
+                        <Icon name={cat.icon} size={20} className="text-gray-700 dark:text-gray-300" />
                         <span className="font-medium text-gray-900 dark:text-white">{cat.name}</span>
                         <span className="w-4 h-4 rounded-full" style={{ backgroundColor: cat.color }}></span>
                       </div>
@@ -369,13 +374,13 @@ function Settings() {
                           onClick={() => setEditingCategory(cat)}
                           className="text-blue-500 hover:text-blue-600"
                         >
-                          ✏️
+                          <Pencil className="h-4 w-4" />
                         </button>
                         <button 
                           onClick={() => handleDeleteCategory(cat.id)}
                           className="text-red-500 hover:text-red-600"
                         >
-                          🗑️
+                          <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
                     </>
@@ -390,7 +395,7 @@ function Settings() {
         {activeTab === 'tags' && (
           <div className="space-y-6">
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-              🔖 Tags
+              <Bookmark className="h-5 w-5 text-primary-500" /> Tags
             </h2>
 
             {/* Adicionar nova tag */}
@@ -447,8 +452,8 @@ function Settings() {
                         onChange={(e) => setEditingTag({ ...editingTag, color: e.target.value })}
                         className="w-6 h-6 rounded cursor-pointer"
                       />
-                      <button onClick={() => handleUpdateTag(tag.id)} className="text-green-500">✓</button>
-                      <button onClick={() => setEditingTag(null)} className="text-red-500">✕</button>
+                      <button onClick={() => handleUpdateTag(tag.id)} className="text-green-500"><Check className="h-4 w-4" /></button>
+                      <button onClick={() => setEditingTag(null)} className="text-red-500"><X className="h-4 w-4" /></button>
                     </>
                   ) : (
                     <>
@@ -458,8 +463,8 @@ function Settings() {
                       >
                         {tag.name}
                       </span>
-                      <button onClick={() => setEditingTag(tag)} className="text-blue-500 text-sm">✏️</button>
-                      <button onClick={() => handleDeleteTag(tag.id)} className="text-red-500 text-sm">🗑️</button>
+                      <button onClick={() => setEditingTag(tag)} className="text-blue-500 text-sm"><Pencil className="h-3 w-3" /></button>
+                      <button onClick={() => handleDeleteTag(tag.id)} className="text-red-500 text-sm"><Trash2 className="h-3 w-3" /></button>
                     </>
                   )}
                 </div>
@@ -472,7 +477,7 @@ function Settings() {
         {activeTab === 'reminders' && (
           <div className="space-y-6">
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-              🔔 Lembretes de Contribuição
+              <Bell className="h-5 w-5 text-primary-500" /> Lembretes de Contribuição
             </h2>
 
             {/* Adicionar novo lembrete */}
@@ -563,7 +568,7 @@ function Settings() {
                       onClick={() => deleteReminder(reminder.id)}
                       className="text-red-500 hover:text-red-600"
                     >
-                      🗑️
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 ))
@@ -576,13 +581,15 @@ function Settings() {
         {activeTab === 'data' && (
           <div className="space-y-6">
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-              💾 Gerenciar Dados
+              <HardDrive className="h-5 w-5 text-primary-500" /> Gerenciar Dados
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Exportar */}
               <div className="p-6 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                <h3 className="font-medium text-gray-900 dark:text-white mb-4">📤 Exportar Dados</h3>
+                <h3 className="font-medium text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                  <Upload className="h-4 w-4" /> Exportar Dados
+                </h3>
                 <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
                   Faça backup dos seus dados para mantê-los seguros
                 </p>
@@ -591,20 +598,22 @@ function Settings() {
                     onClick={handleExportJSON}
                     className="btn btn-primary justify-center"
                   >
-                    📄 Exportar JSON (Backup Completo)
+                    <FileText className="h-4 w-4 mr-2" /> Exportar JSON (Backup Completo)
                   </button>
                   <button
                     onClick={handleExportExcel}
                     className="btn btn-secondary justify-center"
                   >
-                    📊 Exportar Excel
+                    <FileSpreadsheet className="h-4 w-4 mr-2" /> Exportar Excel
                   </button>
                 </div>
               </div>
 
               {/* Importar */}
               <div className="p-6 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                <h3 className="font-medium text-gray-900 dark:text-white mb-4">📥 Importar Dados</h3>
+                <h3 className="font-medium text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                  <Download className="h-4 w-4" /> Importar Dados
+                </h3>
                 <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
                   Restaure seus dados a partir de um backup JSON
                 </p>
@@ -619,14 +628,16 @@ function Settings() {
                   onClick={() => fileInputRef.current?.click()}
                   className="btn btn-outline justify-center w-full"
                 >
-                  📁 Selecionar Arquivo JSON
+                  <FolderOpen className="h-4 w-4 mr-2" /> Selecionar Arquivo JSON
                 </button>
               </div>
             </div>
 
             {/* Estatísticas */}
             <div className="p-6 bg-primary-50 dark:bg-primary-900/30 rounded-lg">
-              <h3 className="font-medium text-primary-700 dark:text-primary-300 mb-4">📊 Estatísticas dos Dados</h3>
+              <h3 className="font-medium text-primary-700 dark:text-primary-300 mb-4 flex items-center gap-2">
+                <BarChart3 className="h-4 w-4" /> Estatísticas dos Dados
+              </h3>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
                 <div>
                   <p className="text-2xl font-bold text-primary-600 dark:text-primary-400">{transactions.length}</p>
@@ -653,13 +664,15 @@ function Settings() {
         {activeTab === 'notifications' && (
           <div className="space-y-6">
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-              📢 Preferências de Notificação
+              <Megaphone className="h-5 w-5 text-primary-500" /> Preferências de Notificação
             </h2>
 
             <div className="space-y-4">
               <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
                 <div>
-                  <p className="font-medium text-gray-900 dark:text-white">🎯 Meta Atingida</p>
+                  <p className="font-medium text-gray-900 dark:text-white flex items-center gap-2">
+                    <Target className="h-4 w-4" /> Meta Atingida
+                  </p>
                   <p className="text-sm text-gray-500 dark:text-gray-400">Notificar quando atingir uma meta</p>
                 </div>
                 <button
@@ -672,7 +685,9 @@ function Settings() {
 
               <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
                 <div>
-                  <p className="font-medium text-gray-900 dark:text-white">🔔 Alertas de Lembrete</p>
+                  <p className="font-medium text-gray-900 dark:text-white flex items-center gap-2">
+                    <Bell className="h-4 w-4" /> Alertas de Lembrete
+                  </p>
                   <p className="text-sm text-gray-500 dark:text-gray-400">Receber lembretes de contribuição</p>
                 </div>
                 <button
@@ -685,7 +700,9 @@ function Settings() {
 
               <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
                 <div>
-                  <p className="font-medium text-gray-900 dark:text-white">📈 Relatório Semanal</p>
+                  <p className="font-medium text-gray-900 dark:text-white flex items-center gap-2">
+                    <TrendingUp className="h-4 w-4" /> Relatório Semanal
+                  </p>
                   <p className="text-sm text-gray-500 dark:text-gray-400">Resumo semanal das contribuições</p>
                 </div>
                 <button
@@ -698,8 +715,8 @@ function Settings() {
             </div>
 
             <div className="p-4 bg-yellow-50 dark:bg-yellow-900/30 rounded-lg">
-              <p className="text-sm text-yellow-700 dark:text-yellow-300">
-                ⚠️ As notificações requerem permissão do navegador. Clique em "Permitir" quando solicitado.
+              <p className="text-sm text-yellow-700 dark:text-yellow-300 flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4" /> As notificações requerem permissão do navegador. Clique em "Permitir" quando solicitado.
               </p>
             </div>
           </div>

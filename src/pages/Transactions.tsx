@@ -4,6 +4,7 @@ import { useSettings } from '../context/SettingsContext'
 import { validateTransaction } from '../utils/validation'
 import { formatCurrency } from '../utils/currency'
 import { formatDateBR, getTodayISO } from '../utils/date'
+import { Icon } from '@/lib/icons'
 import ConfirmModal from '../components/ConfirmModal'
 
 function Transactions() {
@@ -260,7 +261,7 @@ function Transactions() {
 
   // Obter categoria
   const getCategoryInfo = (categoryId) => {
-    return settings.categories.find(c => c.id === categoryId) || { name: 'Outros', icon: '📦', color: '#6B7280' }
+    return settings.categories.find(c => c.id === categoryId) || { name: 'Outros', icon: 'package', color: '#6B7280' }
   }
 
   // Obter tag
@@ -658,7 +659,7 @@ function Transactions() {
                             className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs text-white"
                             style={{ backgroundColor: category.color }}
                           >
-                            {category.icon} {category.name}
+                            <Icon name={category.icon} size={12} /> {category.name}
                           </span>
                         </td>
                         <td className="p-4 font-mono font-semibold text-primary-700 dark:text-primary-400">

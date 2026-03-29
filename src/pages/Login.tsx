@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { AlertTriangle } from 'lucide-react'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -21,7 +22,9 @@ export default function Login() {
       <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900 px-4">
         <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
           <div className="text-center">
-            <div className="text-6xl mb-4">⚠️</div>
+            <div className="flex justify-center mb-4">
+              <AlertTriangle className="h-16 w-16 text-amber-500" />
+            </div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
               Supabase não configurado
             </h1>
