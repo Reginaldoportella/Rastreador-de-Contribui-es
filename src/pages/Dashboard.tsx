@@ -13,6 +13,7 @@ import {
   Filler
 } from 'chart.js'
 import { Bar, Line, Doughnut } from 'react-chartjs-2'
+import { Wallet, BarChart3, TrendingUp, Target, Goal, Trophy, LineChart } from 'lucide-react'
 import { useTransactions } from '../context/TransactionContext'
 import { useSettings } from '../context/SettingsContext'
 import { formatCurrency, sumMoney, averageMoney, percentageChange, formatPercentage } from '../utils/currency'
@@ -244,7 +245,12 @@ function Dashboard() {
           {monthlyGoal > 0 && (
             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">🎯 Meta Mensal</h3>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 flex items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 shadow-md shadow-amber-500/25">
+                    <Goal className="w-5 h-5 text-white" strokeWidth={2} />
+                  </div>
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Meta Mensal</h3>
+                </div>
                 <span className={`text-sm font-medium px-2 py-1 rounded ${monthlyProgress >= 100 ? 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400' : 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'}`}>
                   {monthlyProgress.toFixed(0)}%
                 </span>
@@ -265,7 +271,12 @@ function Dashboard() {
           {yearlyGoal > 0 && (
             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">🏆 Meta Anual</h3>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 flex items-center justify-center rounded-lg bg-gradient-to-br from-yellow-400 to-amber-500 shadow-md shadow-yellow-500/25">
+                    <Trophy className="w-5 h-5 text-white" strokeWidth={2} />
+                  </div>
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Meta Anual</h3>
+                </div>
                 <span className={`text-sm font-medium px-2 py-1 rounded ${yearlyProgress >= 100 ? 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400' : 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'}`}>
                   {yearlyProgress.toFixed(0)}%
                 </span>
@@ -281,8 +292,9 @@ function Dashboard() {
                 <span>Meta: {formatCurrency(yearlyGoal)}</span>
               </div>
               {projectedYearly > 0 && (
-                <p className="mt-2 text-xs text-gray-500 dark:text-gray-500">
-                  📊 Projeção anual: {formatCurrency(projectedYearly)} (baseado na média mensal)
+                <p className="mt-2 text-xs text-gray-500 dark:text-gray-500 flex items-center gap-1.5">
+                  <LineChart className="w-3.5 h-3.5 text-violet-500" />
+                  Projeção anual: {formatCurrency(projectedYearly)} (baseado na média mensal)
                 </p>
               )}
             </div>
@@ -293,7 +305,9 @@ function Dashboard() {
       {/* Cards de resumo */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm flex items-center gap-4 hover:shadow-md hover:-translate-y-0.5 transition-all">
-          <div className="text-4xl w-14 h-14 flex items-center justify-center bg-primary-100 dark:bg-primary-900/30 rounded-xl">💰</div>
+          <div className="w-14 h-14 flex items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-green-600 shadow-lg shadow-emerald-500/30">
+            <Wallet className="w-7 h-7 text-white" strokeWidth={2} />
+          </div>
           <div className="flex flex-col">
             <span className="text-xl font-bold text-gray-900 dark:text-white">{formatCurrency(metrics.totalContributions)}</span>
             <span className="text-sm text-gray-600 dark:text-gray-400">Total Contribuído</span>
@@ -301,7 +315,9 @@ function Dashboard() {
         </div>
 
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm flex items-center gap-4 hover:shadow-md hover:-translate-y-0.5 transition-all">
-          <div className="text-4xl w-14 h-14 flex items-center justify-center bg-primary-100 dark:bg-primary-900/30 rounded-xl">📊</div>
+          <div className="w-14 h-14 flex items-center justify-center rounded-xl bg-gradient-to-br from-blue-400 to-indigo-600 shadow-lg shadow-blue-500/30">
+            <BarChart3 className="w-7 h-7 text-white" strokeWidth={2} />
+          </div>
           <div className="flex flex-col">
             <span className="text-xl font-bold text-gray-900 dark:text-white">{metrics.contributionCount}</span>
             <span className="text-sm text-gray-600 dark:text-gray-400">Transações</span>
@@ -309,7 +325,9 @@ function Dashboard() {
         </div>
 
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm flex items-center gap-4 hover:shadow-md hover:-translate-y-0.5 transition-all">
-          <div className="text-4xl w-14 h-14 flex items-center justify-center bg-primary-100 dark:bg-primary-900/30 rounded-xl">📈</div>
+          <div className="w-14 h-14 flex items-center justify-center rounded-xl bg-gradient-to-br from-violet-400 to-purple-600 shadow-lg shadow-violet-500/30">
+            <TrendingUp className="w-7 h-7 text-white" strokeWidth={2} />
+          </div>
           <div className="flex flex-col">
             <span className="text-xl font-bold text-gray-900 dark:text-white">
               {formatCurrency(averageMoney(transactions.map(t => parseFloat(t.amount))))}
@@ -319,7 +337,9 @@ function Dashboard() {
         </div>
 
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm flex items-center gap-4 hover:shadow-md hover:-translate-y-0.5 transition-all">
-          <div className="text-4xl w-14 h-14 flex items-center justify-center bg-primary-100 dark:bg-primary-900/30 rounded-xl">🎯</div>
+          <div className="w-14 h-14 flex items-center justify-center rounded-xl bg-gradient-to-br from-pink-400 to-rose-600 shadow-lg shadow-pink-500/30">
+            <Target className="w-7 h-7 text-white" strokeWidth={2} />
+          </div>
           <div className="flex flex-col">
             <span className="text-xl font-bold text-gray-900 dark:text-white">
               {formatCurrency(metrics.yearlyTotals[currentYear] || 0)}

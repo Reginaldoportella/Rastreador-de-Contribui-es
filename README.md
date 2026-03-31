@@ -1,166 +1,261 @@
+<div align="center">
+
 # 💝 Rastreador de Contribuições
 
-Um aplicativo web moderno para gerenciar e acompanhar suas doações e contribuições para organizações e causas sociais.
+**Um aplicativo web moderno para gerenciar e acompanhar suas doações e contribuições para organizações e causas sociais.**
 
-![React](https://img.shields.io/badge/React-18.2.0-61DAFB?logo=react)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript)
-![Vite](https://img.shields.io/badge/Vite-5.x-646CFF?logo=vite)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.x-06B6D4?logo=tailwindcss)
-![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-Components-000000?logo=shadcnui)
-![Supabase](https://img.shields.io/badge/Supabase-Backend-3FCF8E?logo=supabase)
+[![React](https://img.shields.io/badge/React-18.2.0-61DAFB?style=for-the-badge&logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-5.x-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.x-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Supabase](https://img.shields.io/badge/Supabase-Backend-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
+[![Clean Architecture](https://img.shields.io/badge/Clean-Architecture-blueviolet?style=for-the-badge)](docs/CLEAN_ARCHITECTURE.md)
 
----
+[Funcionalidades](#-funcionalidades) •
+[Instalação](#-instalação) •
+[Arquitetura](#-arquitetura) •
+[Tecnologias](#-tecnologias)
 
-## 📖 Sobre o Projeto
-
-Este projeto nasceu da necessidade de organizar e visualizar minhas contribuições para diferentes causas ao longo do tempo. Com ele, é possível:
-
-- 📊 **Visualizar estatísticas** de doações por período
-- 🎯 **Definir metas** mensais e anuais
-- 🏷️ **Categorizar** contribuições por tipo (humanitário, educação, saúde, etc.)
-- 🔖 **Adicionar tags** personalizadas
-- 📁 **Anexar recibos** às transações
-- 🌙 **Tema escuro** para conforto visual
-- ☁️ **Sincronização na nuvem** com Supabase
+</div>
 
 ---
 
-## 🚀 Tecnologias Utilizadas
+## 📖 Sobre
 
-| Tecnologia | Descrição |
-|------------|-----------|
-| **React 18** | Biblioteca para interfaces de usuário |
-| **TypeScript** | Tipagem estática para JavaScript |
-| **Vite 5** | Build tool rápido para desenvolvimento |
-| **Tailwind CSS v4** | Framework CSS utilitário |
-| **shadcn/ui** | Componentes UI acessíveis (Radix UI) |
-| **Lucide React** | Biblioteca de ícones |
-| **Chart.js** | Gráficos interativos |
-| **Supabase** | Backend (autenticação + banco de dados PostgreSQL) |
-| **React Router** | Navegação SPA |
+Este projeto nasceu da necessidade de organizar e visualizar contribuições para diferentes causas ao longo do tempo. É uma ferramenta completa para quem deseja ter controle sobre suas doações.
+
+### ✨ Destaques
+
+| Recurso | Descrição |
+|---------|-----------|
+| 📊 **Dashboard Completo** | Visualize estatísticas e gráficos de suas contribuições |
+| 🎯 **Metas Personalizadas** | Defina metas mensais e anuais com acompanhamento visual |
+| 🏷️ **Categorização** | Organize por tipo: humanitário, educação, saúde, etc. |
+| 🔖 **Tags Flexíveis** | Adicione tags customizadas às transações |
+| 📁 **Recibos** | Anexe comprovantes às suas doações |
+| 🌙 **Tema Escuro** | Interface adaptável para conforto visual |
+| ☁️ **Sincronização** | Dados seguros na nuvem com Supabase |
+| 📱 **Responsivo** | Funciona em desktop, tablet e celular |
 
 ---
 
-## 📸 Funcionalidades
+## 🚀 Funcionalidades
 
-### Dashboard
-- Resumo de contribuições (total, mensal, anual)
-- Gráficos de evolução e distribuição por categoria
-- Progresso das metas definidas
+<details>
+<summary><b>📊 Dashboard</b></summary>
 
-### Transações
-- Cadastro, edição e exclusão de contribuições
+- Cards com totais (contribuído, transações, média, ano atual)
+- Gráficos de evolução mensal e anual
+- Distribuição por categoria (gráfico de pizza)
+- Barras de progresso das metas
+- Projeção anual baseada na média
+
+</details>
+
+<details>
+<summary><b>💰 Transações</b></summary>
+
+- Cadastro completo de contribuições
+- Edição e exclusão com confirmação
 - Filtros avançados (data, categoria, valor, beneficiário)
-- Upload de recibos
-- Marcação de transações recorrentes
+- Ordenação por múltiplas colunas
+- Upload de recibos (imagens)
+- Transações recorrentes (débito automático)
+- Exportação para Excel e JSON
 
-### Configurações
-- Definição de metas financeiras
-- Categorias e tags personalizáveis
+</details>
+
+<details>
+<summary><b>⚙️ Configurações</b></summary>
+
+- Metas financeiras mensais e anuais
+- Categorias personalizáveis com ícones e cores
+- Tags customizadas
+- Beneficiários favoritos
 - Lembretes de doações
-- Exportação de dados (JSON/Excel)
+- Configurações de notificações
+
+</details>
+
+<details>
+<summary><b>🔐 Autenticação</b></summary>
+
+- Login com email e senha
+- OAuth com Google e GitHub
+- Recuperação de senha
+- Modo offline (localStorage)
+
+</details>
 
 ---
 
-## 🛠️ Como Executar
+## 🛠️ Instalação
+
+### Pré-requisitos
+
+- [Node.js](https://nodejs.org/) 18+
+- [npm](https://www.npmjs.com/) ou [yarn](https://yarnpkg.com/)
+- Conta no [Supabase](https://supabase.com/) (opcional)
+
+### Passo a passo
 
 ```bash
-# Clone o repositório
+# 1. Clone o repositório
 git clone https://github.com/Reginaldoportella/Rastreador-de-Contribui-es.git
 
-# Entre na pasta
+# 2. Entre na pasta
 cd Rastreador-de-Contribui-es
 
-# Instale as dependências
+# 3. Instale as dependências
 npm install
 
-# Configure as variáveis de ambiente
+# 4. Configure as variáveis de ambiente
 cp .env.example .env
-# Edite o .env com suas credenciais do Supabase
 
-# Execute o projeto
+# 5. Execute o projeto
 npm run dev
 ```
 
----
-
-## ⚙️ Configuração do Supabase
+### ⚙️ Configuração do Supabase (opcional)
 
 1. Crie um projeto em [supabase.com](https://supabase.com)
-2. Execute o script SQL em `supabase/schema.sql`
-3. Configure as variáveis no `.env`:
-   ```
-   VITE_SUPABASE_URL=https://seu-projeto.supabase.co
-   VITE_SUPABASE_ANON_KEY=sua-chave-anon
-   ```
+2. Execute o script SQL: `supabase/schema.sql`
+3. Configure o `.env`:
 
-> **Nota:** O aplicativo funciona em modo offline se o Supabase não estiver configurado. Os dados são salvos localmente no navegador.
+```env
+VITE_SUPABASE_URL=https://seu-projeto.supabase.co
+VITE_SUPABASE_ANON_KEY=sua-chave-anon
+```
+
+> 💡 **Sem Supabase?** O app funciona 100% offline usando localStorage!
 
 ---
 
-## 📁 Estrutura do Projeto
+## 🏗️ Arquitetura
+
+O projeto implementa **Clean Architecture** com 4 camadas bem definidas:
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                    PRESENTATION                         │
+│  (Pages, Components, Hooks)                             │
+├─────────────────────────────────────────────────────────┤
+│                         DI                              │
+│  (Container, Providers)                                 │
+├─────────────────────────────────────────────────────────┤
+│                       DOMAIN                            │
+│  (Entities, Use Cases, Repository Interfaces)           │
+├─────────────────────────────────────────────────────────┤
+│                        DATA                             │
+│  (Repositories, DataSources)                            │
+└─────────────────────────────────────────────────────────┘
+```
+
+### 📂 Estrutura de Pastas
 
 ```
 src/
-├── components/         # Componentes reutilizáveis
-│   ├── ui/             # Componentes shadcn/ui (Button, Dialog, Sheet, etc.)
-│   ├── Navbar.tsx      # Barra de navegação
-│   ├── Footer.tsx      # Rodapé
-│   └── ConfirmModal.tsx
-├── context/            # Contextos React
-│   ├── AuthContext.tsx       # Autenticação
-│   ├── ThemeContext.tsx      # Tema claro/escuro
-│   ├── SettingsContext.tsx   # Configurações do usuário
-│   └── TransactionContext.tsx # Gerenciamento de transações
-├── lib/
-│   ├── supabase.ts     # Configuração do Supabase
-│   ├── icons.tsx       # Mapeamento de ícones Lucide
-│   └── utils.ts        # Utilitários (cn, etc.)
-├── pages/              # Páginas da aplicação
-│   ├── Dashboard.tsx   # Painel principal
-│   ├── Transactions.tsx # Gerenciar transações
-│   ├── Settings.tsx    # Configurações
-│   ├── Login.tsx       # Autenticação
-│   └── About.tsx       # Sobre
-├── styles/
-│   └── index.css       # Estilos globais e Tailwind
-├── types/
-│   └── index.ts        # Interfaces TypeScript
-├── utils/              # Funções utilitárias
-│   ├── currency.ts     # Formatação de moeda
-│   ├── date.ts         # Formatação de datas
-│   └── validation.ts   # Validações
-└── App.tsx             # Componente principal com rotas
+├── domain/                 # 🎯 Regras de negócio
+│   ├── entities/           #    Transaction, Settings
+│   ├── repositories/       #    Interfaces (contratos)
+│   └── usecases/           #    CreateTransaction, CalculateStatistics...
+│
+├── data/                   # 💾 Acesso a dados
+│   ├── datasources/        #    Supabase, LocalStorage
+│   └── repositories/       #    Implementações
+│
+├── di/                     # 🔌 Injeção de dependências
+│   └── Container.tsx       #    Provider React
+│
+├── presentation/           # 🎨 Lógica de apresentação
+│   └── hooks/              #    useTransactionsClean, useSettingsClean
+│
+├── components/             # 🧩 Componentes reutilizáveis
+│   ├── ui/                 #    Button, Dialog, Sheet (shadcn/ui)
+│   ├── Navbar.tsx
+│   └── Footer.tsx
+│
+├── pages/                  # 📄 Páginas da aplicação
+│   ├── Dashboard.tsx
+│   ├── Transactions.tsx
+│   ├── Settings.tsx
+│   ├── Login.tsx
+│   └── About.tsx
+│
+├── context/                # 🔄 Contextos React
+├── lib/                    # 📚 Configurações (Supabase, utils)
+├── utils/                  # 🔧 Funções utilitárias
+├── types/                  # 📝 Interfaces TypeScript
+└── styles/                 # 🎨 CSS e Tailwind
 ```
 
----
-
-## 🎨 Componentes UI
-
-O projeto utiliza componentes do **shadcn/ui** baseados em Radix UI:
-
-- `Button` - Botões com variantes
-- `Dialog` - Modais acessíveis
-- `Sheet` - Painéis laterais (menu mobile)
-- `DropdownMenu` - Menus suspensos
+> 📚 Documentação completa: [docs/CLEAN_ARCHITECTURE.md](docs/CLEAN_ARCHITECTURE.md)
 
 ---
 
-## 📦 Scripts Disponíveis
+## 💻 Tecnologias
+
+### Core
+
+| Tecnologia | Versão | Descrição |
+|------------|--------|-----------|
+| **React** | 18.2 | Biblioteca UI |
+| **TypeScript** | 5.x | Tipagem estática |
+| **Vite** | 5.x | Build tool |
+
+### Estilização
+
+| Tecnologia | Descrição |
+|------------|-----------|
+| **Tailwind CSS v4** | Framework CSS utilitário |
+| **shadcn/ui** | Componentes acessíveis (Radix UI) |
+| **Lucide React** | Biblioteca de ícones |
+
+### Backend & Dados
+
+| Tecnologia | Descrição |
+|------------|-----------|
+| **Supabase** | Auth + PostgreSQL |
+| **LocalStorage** | Fallback offline |
+
+### Gráficos & Exportação
+
+| Tecnologia | Descrição |
+|------------|-----------|
+| **Chart.js** | Gráficos interativos |
+| **XLSX** | Exportação para Excel |
+
+---
+
+## 📦 Scripts
 
 | Comando | Descrição |
 |---------|-----------|
-| `npm run dev` | Inicia servidor de desenvolvimento |
-| `npm run build` | Gera build de produção |
-| `npm run preview` | Preview do build de produção |
+| `npm run dev` | Servidor de desenvolvimento (porta 3000) |
+| `npm run build` | Build de produção |
+| `npm run preview` | Preview do build |
 
 ---
 
-## 👨‍💻 Sobre o Desenvolvedor
+## 🤝 Contribuindo
+
+Contribuições são bem-vindas! Sinta-se à vontade para:
+
+1. Fazer um **Fork** do projeto
+2. Criar uma **Branch** (`git checkout -b feature/nova-funcionalidade`)
+3. Fazer **Commit** (`git commit -m 'Adiciona nova funcionalidade'`)
+4. Fazer **Push** (`git push origin feature/nova-funcionalidade`)
+5. Abrir um **Pull Request**
+
+---
+
+## 👨‍💻 Autor
+
+**Reginaldo Portella**
 
 Desenvolvedor em formação, focado em React e sempre explorando novas tecnologias.
 
-Cada projeto é uma oportunidade de aprender algo novo e melhorar minhas habilidades. Feedbacks e sugestões são sempre bem-vindos!
+[![GitHub](https://img.shields.io/badge/GitHub-100000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Reginaldoportella)
 
 ---
 
@@ -170,12 +265,10 @@ Este projeto é de uso pessoal/educacional.
 
 ---
 
-## 🤝 Contribuições
+<div align="center">
 
-Contribuições, issues e feature requests são bem-vindos!
+**Feito com 💚 e muito ☕**
 
----
+⭐ Se este projeto te ajudou, considere dar uma estrela!
 
-<p align="center">
-  Feito com 💚 e muito ☕
-</p>
+</div>

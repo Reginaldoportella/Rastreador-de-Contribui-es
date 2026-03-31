@@ -3,6 +3,7 @@ import { AuthProvider } from './context/AuthContext'
 import { TransactionProvider } from './context/TransactionContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { SettingsProvider } from './context/SettingsContext'
+import { DIProvider } from './di'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Dashboard from './pages/Dashboard'
@@ -15,8 +16,9 @@ function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <SettingsProvider>
-          <TransactionProvider>
+        <DIProvider>
+          <SettingsProvider>
+            <TransactionProvider>
             <Routes>
               {/* Rota de login (fora do layout principal) */}
               <Route path="/login" element={<Login />} />
@@ -40,6 +42,7 @@ function App() {
             </Routes>
           </TransactionProvider>
         </SettingsProvider>
+        </DIProvider>
       </AuthProvider>
     </ThemeProvider>
   )
